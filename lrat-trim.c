@@ -1,4 +1,4 @@
-static const char *version = "0.2.1-rc2";
+static const char *version = "0.2.1-rc3";
 
 // clang-format off
 
