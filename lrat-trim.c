@@ -777,13 +777,12 @@ static double real_time (void) {
 
 static size_t maximum_resident_set_size (void) {
   struct rusage u;
-  size_t res = 0;
-  if (!getrusage (RUSAGE_SELF, &u)) {
-    res = (size_t)u.ru_maxrss;
+  if (getrusage (RUSAGE_SELF, &u))
+    return 0;
+  size_t res = u.ru_maxrss;
 #ifndef __APPLE__
-    res <<= 10;
+  res <<= 10;
 #endif
-  }
   return res;
 }
 
@@ -2784,7 +2783,7 @@ static void print_banner () {
     return;
   printf (
       "c LRAT-TRIM Version %s trims LRAT proofs\n"
-      "c Copyright (c) 2023-2025 A. Biere, F. Pollitt, Univ. Freiburg\n",
+      "c Copyright (c) 2023-2026 A. Biere, F. Pollitt, Univ. Freiburg\n",
       version);
   fflush (stdout);
 }

@@ -4,11 +4,15 @@
 
 - Incorporated fix to unmark used literals by Joshua Leahy.
 
-- Simple rat checking for extended resolution in CaDiCaL.
+- Printing both wall-clock time and process-time.
+
+- Simple RAT checking for extended resolution in CaDiCaL.
 
 - Added a `contrib` directory with a script to compare different modes.
 
 - Added 'xz' compressed input file support.
+
+- Fixed a bug where a tautological clause could be resolved.
 
 ## Version 0.2.0
 
