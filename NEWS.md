@@ -1,4 +1,8 @@
-## Version 0.2.1
+## Version 0.2.1-rc3
+
+- Reporting real and process time and resident set size.
+
+- Incorporated fix to unmark used literals by Joshua Leahy.
 
 - Simple rat checking for extended resolution in CaDiCaL.
 

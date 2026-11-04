@@ -779,7 +779,7 @@ static size_t maximum_resident_set_size (void) {
   struct rusage u;
   size_t res = 0;
   if (!getrusage (RUSAGE_SELF, &u)) {
-    res = (size_t) u.ru_maxrss;
+    res = (size_t)u.ru_maxrss;
 #ifndef __APPLE__
     res <<= 10;
 #endif
@@ -880,6 +880,15 @@ static void mark_used_literals (int *literals) {
     // SIZE_MAX is at least 65535, which should be enough.
     if (*count != SIZE_MAX)
       (*count)++;
+  }
+}
+
+static void unmark_used_literals (int *literals) {
+  for (int *l = literals, lit; (lit = *l); l++) {
+    size_t *count = &COUNT (lit);
+    assert (*count);
+    if (*count != SIZE_MAX)
+      (*count)--;
   }
 }
 
@@ -1255,19 +1264,21 @@ static inline bool is_original_clause (int id) {
          abs_id < first_clause_added_in_proof;
 }
 
-// Apparently the hot-spot of the parser is checking the loop condition for
-// integer parsing which reads the next character from an input file and
-// then asks 'isdigit' whether the integer parsed at this point should be
-// extended by another digit or the first character (space or new-line)
+// Apparently the hot-spot of the parser is checking the loop condition
+// for integer parsing which reads the next character from an input file
+// and then asks 'isdigit' whether the integer parsed at this point should
+// be extended by another digit or the first character (space or new-line)
 // after the integer has been reached.  It seems that the claimed fast
-// 'isdigit' from 'libc', which we assume is implemented by a table look-up,
-// prevents some local compiler optimization as soon the character reading
-// code is also inlined (which even for 'getc_unlocked' happened).
+// 'isdigit' from 'libc', which we assume is implemented by a table
+// look-up, prevents some local compiler optimization as soon the
+// character reading code is also inlined (which even for 'getc_unlocked'
+// happened).
 
-// Using the good old range based checked (assuming an ASCII encoding) seems
-// to help the compiler to produce better code (around 5% faster).
+// Using the good old range based checked (assuming an ASCII encoding)
+// seems to help the compiler to produce better code (around 5% faster).
 
-// We use 'ISDIGIT' instead of 'isdigit' as the later can itself be a macro.
+// We use 'ISDIGIT' instead of 'isdigit' as the later can itself be a
+// macro.
 
 #define ISDIGIT faster_than_default_isdigit
 
@@ -1278,12 +1289,12 @@ static inline bool faster_than_default_isdigit (int ch) {
   return '0' <= ch && ch <= '9';
 }
 
-// If the user does have huge integers (larger than 'INT_MAX') in proofs we
-// still want to print those integers in the triggered error message.  This
-// function takes the integer 'n' parsed so far and the digit 'ch'
+// If the user does have huge integers (larger than 'INT_MAX') in proofs
+// we still want to print those integers in the triggered error message.
+// This function takes the integer 'n' parsed so far and the digit 'ch'
 // triggering the overflow as argument and then continues reading digits
-// from the input file (for a while) and prints the complete parsed integer
-// string to a statically allocated buffer which is returned.
+// from the input file (for a while) and prints the complete parsed
+// integer string to a statically allocated buffer which is returned.
 
 static const char *exceeds_int_max (int n, int ch) {
   static char buffer[32];
@@ -1588,6 +1599,8 @@ static void delete_antecedent (int other, bool binary, size_t info) {
     if (!relax || other < SIZE (clauses.literals)) {
 
       int **l = &ACCESS (clauses.literals, other);
+      if (status > 0 && !norat && (checking || is_original_clause (other)))
+        unmark_used_literals (*l);
       free (*l);
       *l = 0;
     }
@@ -1626,10 +1639,11 @@ static void parse_proof () {
       prr ("unexpected first byte '0x%02x'", (unsigned)ch);
   }
 
-  // To track in the binary proof format we use byte offsets instead of line
-  // numbers.  This information is used in debugging and error messages and
-  // 'trick' is used to tell this difference (using 'byte' vs. 'line').  For
-  // the binary format we also do not have deletion line identifiers.
+  // To track in the binary proof format we use byte offsets instead of
+  // line numbers.  This information is used in debugging and error
+  // messages and 'trick' is used to tell this difference (using 'byte'
+  // vs. 'line').  For the binary format we also do not have deletion line
+  // identifiers.
 
   const bool binary = input.binary;
 
